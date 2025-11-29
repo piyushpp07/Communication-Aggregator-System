@@ -4,6 +4,17 @@ This project is a simplified version of a Communication Aggregator System, a bac
 that receives messages from multiple sources and routes them intelligently to the right
 communication channel (Email, SMS, WhatsApp, etc.).
 
+## Services
+
+The system is composed of the following services:
+
+*   **Task Router Service**: The entry point of the system. It's a GraphQL server that receives messages from clients, validates them, and publishes them to the appropriate RabbitMQ queue.
+*   **Delivery Service**: Consumes messages from the RabbitMQ queues and simulates sending them to the final destination (e.g., via email, SMS, or WhatsApp).
+*   **Logging Service**: Consumes log messages from all services and saves them to Elasticsearch.
+*   **RabbitMQ**: A message broker that enables asynchronous communication between the services.
+*   **Elasticsearch**: A search engine that stores and indexes the logs from all services.
+*   **Kibana**: A visualization tool that allows you to explore and analyze the logs stored in Elasticsearch.
+
 ## High-Level Design (HLD)
 
 ### Architectural Diagram
@@ -46,31 +57,41 @@ The services communicate asynchronously using a message broker (RabbitMQ). This 
 *   **Scalability**: We can scale the number of `Delivery Service` instances independently to handle a high volume of messages.
 *   **Resilience**: If a `Delivery Service` instance fails, messages will be retained in the queue and can be processed by another instance once it's available.
 
-## Setup and Run
+## Getting Started
 
 ### Prerequisites
 
-*   Docker
-*   Docker Compose
+*   [Docker](https://docs.docker.com/get-docker/)
+*   [Docker Compose](https://docs.docker.com/compose/install/)
 
-### Running the System
+### Installation
 
-1.  Clone the repository.
-2.  Run the following command in the root directory of the project:
+1.  Clone the repository:
+
+    ```bash
+    git clone https://github.com/piyushpp07/Communication-Aggregator-System.git
+    ```
+
+2.  Navigate to the project directory:
+
+    ```bash
+    cd Communication-Aggregator-System
+    ```
+
+3.  Build and start the services:
 
     ```bash
     docker-compose up --build
     ```
 
-This will build the Docker images for each service and start all the containers.
+## Usage
 
 The services will be available at the following ports:
 
 *   **Task Router Service (GraphQL)**: `http://localhost:3000/graphql`
 *   **RabbitMQ Management**: `http://localhost:15672`
 *   **Kibana**: `http://localhost:5601`
-
-## Example Payloads and Expected Output
+*   **Elasticsearch**: `http://localhost:9200`
 
 You can use the GraphiQL interface at `http://localhost:3000/graphql` to send messages.
 
@@ -84,24 +105,6 @@ mutation {
 }
 ```
 
-**Expected Output:**
-
-The GraphQL response will be:
-
-```json
-{
-  "data": {
-    "sendMessage": "Message accepted"
-  }
-}
-```
-
-The `Delivery Service` will log the following message to the console:
-
-```
-[email] - Sending message: This is an email message.
-```
-
 ### Send an SMS
 
 **Mutation:**
@@ -112,26 +115,34 @@ mutation {
 }
 ```
 
-**Expected Output:**
+### Send a WhatsApp Message
 
-The GraphQL response will be:
+**Mutation:**
 
-```json
-{
-  "data": {
-    "sendMessage": "Message accepted"
-  }
+```graphql
+mutation {
+  sendMessage(channel: "whatsapp", body: "This is a WhatsApp message.")
 }
-```
-
-The `Delivery Service` will log the following message to the console:
-
-```
-[sms] - Sending message: This is an SMS message.
 ```
 
 ### Checking Logs in Kibana
 
 1.  Open Kibana in your browser at `http://localhost:5601`.
 2.  Go to the "Discover" section.
-3.  You should see the logs from all the services. You can filter them by service name, trace ID, etc.
+3.  Create a data view with the name `logs` and the index pattern `logs`.
+4.  Select `@timestamp` as the timestamp field.
+5.  You should now see the logs from all the services. You can filter them by service name, trace ID, etc.
+
+## Running the tests
+
+This project does not have any tests yet.
+
+## Deployment
+
+The Docker images for the services are available on Docker Hub:
+
+*   [piyushp007/task-router-service](https://hub.docker.com/r/piyushp007/task-router-service)
+*   [piyushp007/delivery-service](https://hub.docker.com/r/piyushp007/delivery-service)
+*   [piyushp007/logging-service](https://hub.docker.com/r/piyushp007/logging-service)
+
+You can pull the images and run them directly, or you can use the `docker-compose.yml` file in this repository to run the entire system.
