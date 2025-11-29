@@ -1,0 +1,8 @@
+
+type Mutation {
+    sendMessage(channel: String!, body: String!): String
+}
+
+type Query {
+    _: Boolean
+}

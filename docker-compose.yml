@@ -1,0 +1,75 @@
+
+services:
+  task-router-service:
+    image: piyushp007/task-router-service:latest
+    build: ./task-router-service
+    init: true
+    ports:
+      - "3000:3000"
+    command: sh -c "sleep 10 && npm start"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - AMQP_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq
+
+  delivery-service:
+    image: piyushp007/delivery-service:latest
+    build: ./delivery-service
+    init: true
+    command: sh -c "sleep 10 && npm start"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - AMQP_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq
+
+  logging-service:
+    image: piyushp007/logging-service:latest
+    build: ./logging-service
+    init: true
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - AMQP_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq
+      - ES_NODE=${ES_NODE}
+
+  rabbitmq:
+    image: rabbitmq:3.8-management-alpine
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS}
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.2.1
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s --fail http://localhost:9200/_cluster/health?wait_for_status=yellow || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.2.1
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200

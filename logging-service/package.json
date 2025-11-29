@@ -1,0 +1,16 @@
+{
+  "name": "logging-service",
+  "version": "1.0.0",
+  "description": "Logging service for the communication aggregator",
+  "main": "index.js",
+  "type":"module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "^8.2.1",
+    "express": "^4.18.2",
+    "body-parser": "^1.20.1",
+    "amqplib": "^0.10.3"
+  }
+}

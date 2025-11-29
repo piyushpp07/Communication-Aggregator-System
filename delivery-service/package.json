@@ -1,0 +1,14 @@
+{
+  "name": "delivery-service",
+  "version": "1.0.0",
+  "description": "Delivery service for the communication aggregator",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "winston": "^3.8.2"
+  }
+}
